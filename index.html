@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GunnersEsports</title>
+<style>
+  body {
+    background: #111;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 20px;
+  }
+  header {
+    display: flex; align-items: center; gap: 15px; margin-bottom: 30px;
+  }
+  header img {
+    height: 50px;
+  }
+  h1, h2, h3 {
+    color: #e30613;
+  }
+  ul {
+    list-style: none; padding: 0;
+  }
+  #competizioni ul li,
+  #rosa > div,
+  #halloffame > div {
+    margin-bottom: 10px;
+  }
+  #rosa > div {
+    background: #222;
+    padding: 10px;
+    border-left: 4px solid #e30613;
+    border-radius: 5px;
+  }
+  .moment {
+    margin-top: 15px;
+  }
+  .moment img {
+    width: 280px;
+    border-radius: 5px;
+    border: 2px solid #e30613;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .moment img:hover {
+    transform: scale(1.05);
+  }
+  .moment p {
+    margin-top: 5px;
+    font-size: 14px;
+    text-align: center;
+  }
+  footer {
+    margin-top: 50px;
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+  }
+  nav a {
+    color: white;
+    margin-right: 15px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="GunnersEsports Logo" />
+  <h1>GunnersEsports</h1>
+  <nav>
+    <a href="#competizioni">Competizioni</a>
+    <a href="#rosa">Rosa</a>
+    <a href="#halloffame">Hall of Fame</a>
+  </nav>
+</header>
+
+<section id="competizioni" class="section">
+  <h2>Competizioni</h2>
+  <ul id="list-competizioni"></ul>
+</section>
+
+<section id="rosa" class="section">
+  <h2>Rosa</h2>
+</section>
+
+<section id="halloffame" class="section">
+  <h2>🏆 Hall of Fame</h2>
+
+  <div id="hof-record-individuali" class="hof-card"></div>
+  <div id="hof-record-squadra" class="hof-card"></div>
+  <div id="hof-momenti-iconici" class="hof-card"></div>
+</section>
+
+<footer>
+  <p>© 2025 GunnersEsports - Tutti i diritti riservati</p>
+</footer>
+
+<script>
+fetch('data.json')
+  .then(res => res.json())
+  .then(data => {
+    // Competizioni
+    const compList = document.getElementById('list-competizioni');
+    data.competizioni.forEach(c => {
+      const li = document.createElement('li');
+      li.textContent = c;
+      compList.appendChild(li);
+    });
+
+    // Rosa
+    const rosaDiv = document.getElementById('rosa');
+    data.rosa.forEach(p => {
+      const div = document.createElement('div');
+      div.innerHTML = `<strong><a href="player.html?id=${p.id}">${p.nome}</a></strong> - ${p.ruolo} | Gol: ${p.gol}, Assist: ${p.assist}, Partite: ${p.partite}`;
+      rosaDiv.appendChild(div);
+    });
+
+    // Hall of Fame Record Individuali
+    const hofInd = document.getElementById('hof-record-individuali');
+    hofInd.innerHTML = '<h3>Record Individuali</h3><ul>' + data.halloffame.record_individuali.map(r => `<li>${r}</li>`).join('') + '</ul>';
+
+    // Hall of Fame Record Squadra
+    const hofSquadra = document.getElementById('hof-record-squadra');
+    hofSquadra.innerHTML = '<h3>Record di Squadra</h3><ul>' + data.halloffame.record_squadra.map(r => `<li>${r}</li>`).join('') + '</ul>';
+
+    // Hall of Fame Momenti Iconici
+    const hofMomenti = document.getElementById('hof-momenti-iconici');
+    hofMomenti.innerHTML = '<h3>Momenti Iconici</h3>' + data.halloffame.momenti_iconici.map(m => `
+      <div class="moment">
+        <a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener noreferrer">
+          <img src="https://img.youtube.com/vi/${m.video}/hqdefault.jpg" alt="${m.titolo}" />
+          <p>${m.titolo}</p>
+        </a>
+      </div>
+    `).join('');
+  })
+  .catch(err => {
+    console.error('Errore caricamento data.json:', err);
+  });
+</script>
+
+</body>
+</html>
+

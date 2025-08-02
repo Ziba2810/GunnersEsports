@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin GunnersEsports</title>
+<style>
+  body {background:#222; color:#fff; font-family: Arial; padding: 20px;}
+  h2 {color:#e30613;}
+  label {display:block; margin-top: 10px;}
+  input, textarea, select, button {width: 100%; padding: 8px; margin-top: 5px; border-radius: 4px; border: none;}
+  button {background: #e30613; color: white; font-weight: bold; cursor: pointer; margin-top: 15px;}
+  button:hover {background: #b0050f;}
+  .section {margin-bottom: 40px; background:#111; padding: 15px; border-radius: 8px;}
+  .flex-row {display: flex; gap: 10px;}
+  .flex-row > * {flex: 1;}
+  .list-item {background:#333; padding: 10px; border-radius: 5px; margin-top: 5px; position: relative;}
+  .list-item button {width: auto; padding: 5px 10px; background: #900; position: absolute; right: 10px; top: 10px;}
+  #videos-list .list-item {
+    background: #333;
+    margin-top: 5px;
+    padding: 8px;
+    border-radius: 5px;
+    position: relative;
+  }
+  #videos-list .list-item button {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    background: #900;
+    padding: 3px 8px;
+    border: none;
+    cursor: pointer;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<h1>Admin GunnersEsports</h1>
+
+<section class="section" id="competizioni-section">
+  <h2>Competizioni</h2>
+  <div id="competizioni-list"></div>
+  <div class="flex-row">
+    <input type="text" id="competizione-input" placeholder="Nuova competizione">
+    <button onclick="aggiungiCompetizione()">Aggiungi</button>
+  </div>
+</section>
+
+<section class="section" id="rosa-section">
+  <h2>Rosa Giocatori</h2>
+  <div id="rosa-list"></div>
+  <h3>Aggiungi / Modifica Giocatore</h3>
+  <input type="hidden" id="giocatore-id" value="">
+  <label>Nome:</label>
+  <input type="text" id="giocatore-nome" placeholder="Nome e cognome">
+  <label>Ruolo:</label>
+  <input type="text" id="giocatore-ruolo" placeholder="Es. Attaccante">
+  <label>Gol:</label>
+  <input type="number" id="giocatore-gol" min="0" value="0">
+  <label>Assist:</label>
+  <input type="number" id="giocatore-assist" min="0" value="0">
+  <label>Partite:</label>
+  <input type="number" id="giocatore-partite" min="0" value="0">
+  
+  <h4>Video Azioni</h4>
+  <div id="videos-list"></div>
+  <div class="flex-row">
+    <input type="text" id="video-id-input" placeholder="ID video YouTube (es. dQw4w9WgXcQ)">
+    <button onclick="aggiungiVideo()">Aggiungi Video</button>
+  </div>
+  
+  <button onclick="salvaGiocatore()">Salva Giocatore</button>
+</section>
+
+<section class="section" id="halloffame-section">
+  <h2>Hall of Fame</h2>
+  
+  <h3>Record Individuali</h3>
+  <div id="record-individuali-list"></div>
+  <div class="flex-row">
+    <input type="text" id="record-individuali-input" placeholder="Nuovo record individuale">
+    <button onclick="aggiungiRecordIndividuale()">Aggiungi</button>
+  </div>
+  
+  <h3>Record di Squadra</h3>
+  <div id="record-squadra-list"></div>
+  <div class="flex-row">
+    <input type="text" id="record-squadra-input" placeholder="Nuovo record squadra">
+    <button onclick="aggiungiRecordSquadra()">Aggiungi</button>
+  </div>
+  
+  <h3>Momenti Iconici</h3>
+  <div id="momenti-iconici-list"></div>
+  <label>Titolo:</label>
+  <input type="text" id="momenti-titolo" placeholder="Titolo momento iconico">
+  <label>ID Video YouTube:</label>
+  <input type="text" id="momenti-video" placeholder="Es. dQw4w9WgXcQ">
+  <button onclick="aggiungiMomentoIconico()">Aggiungi Momento Iconico</button>
+</section>
+
+<button onclick="scaricaJSON()">Salva e Scarica JSON</button>
+
+<script>
+let data = {
+  competizioni: [],
+  rosa: [],
+  halloffame: {
+    record_individuali: [],
+    record_squadra: [],
+    momenti_iconici: []
+  }
+};
+
+let currentVideos = [];
+
+function mostraListe() {
+  // Competizioni
+  const compList = document.getElementById('competizioni-list');
+  compList.innerHTML = '';
+  data.competizioni.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.textContent = c;
+    const btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.onclick = () => { data.competizioni.splice(i,1); mostraListe(); };
+    div.appendChild(btn);
+    compList.appendChild(div);
+  });
+
+  // Rosa
+  const rosaList = document.getElementById('rosa-list');
+  rosaList.innerHTML = '';
+  data.rosa.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `<strong>${p.nome}</strong> - ${p.ruolo} | Gol: ${p.gol}, Assist: ${p.assist}, Partite: ${p.partite}`;
+    const btn = document.createElement('button');
+    btn.textContent = 'Modifica';
+    btn.onclick = () => caricaGiocatore(i);
+    div.appendChild(btn);
+    rosaList.appendChild(div);
+  });
+
+  // Record Individuali
+  const riList = document.getElementById('record-individuali-list');
+  riList.innerHTML = '';
+  data.halloffame.record_individuali.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.textContent = r;
+    const btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.onclick = () => { data.halloffame.record_individuali.splice(i,1); mostraListe(); };
+    div.appendChild(btn);
+    riList.appendChild(div);
+  });
+
+  // Record Squadra
+  const rsList = document.getElementById('record-squadra-list');
+  rsList.innerHTML = '';
+  data.halloffame.record_squadra.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.textContent = r;
+    const btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.onclick = () => { data.halloffame.record_squadra.splice(i,1); mostraListe(); };
+    div.appendChild(btn);
+    rsList.appendChild(div);
+  });
+
+  // Momenti Iconici
+  const miList = document.getElementById('momenti-iconici-list');
+  miList.innerHTML = '';
+  data.halloffame.momenti_iconici.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `<strong>${m.titolo}</strong> - Video ID: ${m.video}`;
+    const btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.onclick = () => { data.halloffame.momenti_iconici.splice(i,1); mostraListe(); };
+    div.appendChild(btn);
+    miList.appendChild(div);
+  });
+}
+
+function aggiungiCompetizione() {
+  const input = document.getElementById('competizione-input');
+  if(input.value.trim()) {
+    data.competizioni.push(input.value.trim());
+    input.value = '';
+    mostraListe();
+  }
+}
+
+function caricaGiocatore(i) {
+  const p = data.rosa[i];
+  document.getElementById('giocatore-id').value = i;
+  document.getElementById('giocatore-nome').value = p.nome;
+  document.getElementById('giocatore-ruolo').value = p.ruolo;
+  document.getElementById('giocatore-gol').value = p.gol;
+  document.getElementById('giocatore-assist').value = p.assist;
+  document.getElementById('giocatore-partite').value = p.partite;
+
+  currentVideos = p.videos ? [...p.videos] : [];
+  mostraVideos();
+}
+
+function mostraVideos() {
+  const videosDiv = document.getElementById('videos-list');
+  videosDiv.innerHTML = '';
+  currentVideos.forEach((vid, idx) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.textContent = vid;
+    const btn = document.createElement('button');
+    btn.textContent = 'X';
+    btn.onclick = () => {
+      currentVideos.splice(idx, 1);
+      mostraVideos();
+    };
+    div.appendChild(btn);
+    videosDiv.appendChild(div);
+  });
+}
+
+function aggiungiVideo() {
+  const input = document.getElementById('video-id-input');
+  if(input.value.trim()) {
+    currentVideos.push(input.value.trim());
+    input.value = '';
+    mostraVideos();
+  }
+}
+
+function salvaGiocatore() {
+  const i = document.getElementById('giocatore-id').value;
+  const nome = document.getElementById('giocatore-nome').value.trim();
+  const ruolo = document.getElementById('giocatore-ruolo').value.trim();
+  const gol = parseInt(document.getElementById('giocatore-gol').value) || 0;
+  const assist = parseInt(document.getElementById('giocatore-assist').value) || 0;
+  const partite = parseInt(document.getElementById('giocatore-partite').value) || 0;
+
+  if(!nome || !ruolo) {
+    alert('Nome e ruolo sono obbligatori');
+    return;
+  }
+
+  if(i === '') {
+    data.rosa.push({id: nome.toLowerCase().replace(/\s+/g, ''), nome, ruolo, gol, assist, partite, videos: currentVideos});
+  } else {
+    data.rosa[i] = { ...data.rosa[i], nome, ruolo, gol, assist, partite, videos: currentVideos };
+  }
+
+  document.getElementById('giocatore-id').value = '';
+  document.getElementById('giocatore-nome').value = '';
+  document.getElementById('giocatore-ruolo').value = '';
+  document.getElementById('giocatore-gol').value = 0;
+  document.getElementById('giocatore-assist').value = 0;
+  document.getElementById('giocatore-partite').value = 0;
+
+  currentVideos = [];
+  mostraVideos();
+
+  mostraListe();
+}
+
+function aggiungiRecordIndividuale() {
+  const input = document.getElementById('record-individuali-input');
+  if(input.value.trim()) {
+    data.halloffame.record_individuali.push(input.value.trim());
+    input.value = '';
+    mostraListe();

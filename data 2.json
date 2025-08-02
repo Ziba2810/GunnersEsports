@@ -1,0 +1,48 @@
+{
+  "competizioni": [
+    "Campionato Serie A ProClub 2025",
+    "Coppa ProClub Italia 2025"
+  ],
+  "rosa": [
+    {
+      "id": "davide",
+      "nome": "Davide Martinez",
+      "ruolo": "Attaccante",
+      "gol": 20,
+      "assist": 10,
+      "partite": 15,
+      "videos": ["dQw4w9WgXcQ", "xvFZjo5PgG0"]
+    },
+    {
+      "id": "luca",
+      "nome": "Luca Rossi",
+      "ruolo": "Portiere",
+      "gol": 0,
+      "assist": 1,
+      "partite": 15,
+      "videos": []
+    }
+  ],
+  "halloffame": {
+    "record_individuali": [
+      "Miglior marcatore: Davide Martinez - 50 gol",
+      "Miglior assistman: Luca Rossi - 25 assist",
+      "Miglior portiere: Luca Rossi - 18 clean sheets"
+    ],
+    "record_squadra": [
+      "Campionati vinti: 4",
+      "Coppe vinte: 3",
+      "Serie di imbattibilità: 25 partite"
+    ],
+    "momenti_iconici": [
+      {
+        "titolo": "Gol decisivo al 90'",
+        "video": "dQw4w9WgXcQ"
+      },
+      {
+        "titolo": "Finale Coppa ProClub 2024",
+        "video": "xvFZjo5PgG0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dettaglio Giocatore - GunnersEsports</title>
+<style>
+  body {
+    background: #111;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+  }
+  a {
+    color: #e30613;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  h1, h2 {
+    color: #e30613;
+  }
+  .stats {
+    margin-bottom: 20px;
+    background: #222;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  .videos iframe {
+    width: 100%;
+    max-width: 560px;
+    height: 315px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: none;
+  }
+  footer {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html">&larr; Torna alla Rosa</a>
+
+<h1 id="nome-giocatore">Caricamento...</h1>
+
+<div class="stats" id="stats-giocatore"></div>
+
+<div class="videos" id="videos-container">
+  <h2>Video Azioni</h2>
+</div>
+
+<footer>
+  <p>© 2025 GunnersEsports</p>
+</footer>
+
+<script>
+function getQueryParam(param) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(param);
+}
+
+fetch('data.json')
+  .then(res => res.json())
+  .then(data => {
+    const playerId = getQueryParam('id');
+    if(!playerId) {
+      document.getElementById('nome-giocatore').textContent = 'Giocatore non trovato';
+      return;
+    }
+    const player = data.rosa.find(p => p.id === playerId);
+    if(!player) {
+      document.getElementById('nome-giocatore').textContent = 'Giocatore non trovato';
+      return;
+    }
+    document.getElementById('nome-giocatore').textContent = player.nome;
+
+    document.getElementById('stats-giocatore').innerHTML = `
+      <p><strong>Ruolo:</strong> ${player.ruolo}</p>
+      <p><strong>Gol segnati:</strong> ${player.gol}</p>
+      <p><strong>Assist:</strong> ${player.assist}</p>
+      <p><strong>Partite giocate:</strong> ${player.partite}</p>
+    `;
+
+    const videosContainer = document.getElementById('videos-container');
+    if(player.videos && player.videos.length > 0) {
+      let videosHTML = '';
+      player.videos.forEach(videoId => {
+        videosHTML += `
+          <iframe
+            src="https://www.youtube.com/embed/${videoId}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
+        `;
+      });
+      videosContainer.innerHTML += videosHTML;
+    } else {
+      videosContainer.innerHTML += '<p>Nessun video azione disponibile.</p>';
+    }
+  })
+  .catch(err => {
+    document.getElementById('nome-giocatore').textContent = 'Errore nel caricamento dati.';
+    console.error(err);
+  });
+</script>
+
+</body>
+</html>
